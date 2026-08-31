@@ -1,0 +1,25 @@
+{
+  "incident_id": "INC001",
+  "detection_time": "2026-08-30T12:00:00Z",
+  "spill_area_km2": 2.5,
+  "centroid": [74.81, 12.51],
+  "confidence": 0.91,
+  "spill_geojson": {
+    "type": "Feature",
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [74.805, 12.505],
+          [74.815, 12.505],
+          [74.815, 12.515],
+          [74.805, 12.515],
+          [74.805, 12.505]
+        ]
+      ]
+    },
+    "properties": {
+      "incident_id": "INC001"
+    }
+  }
+}

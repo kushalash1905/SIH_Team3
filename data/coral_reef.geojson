@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "habitat": "coral_reef",
+        "name": "Mangaluru Coastal Reef"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [74.800, 12.500],
+            [74.820, 12.500],
+            [74.820, 12.520],
+            [74.800, 12.520],
+            [74.800, 12.500]
+          ]
+        ]
+      }
+    }
+  ]
+}
