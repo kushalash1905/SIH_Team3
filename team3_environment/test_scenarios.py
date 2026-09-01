@@ -58,7 +58,51 @@ def run_test(name, spill_coords, env_layers):
         print(f"Affected Features: {response['affected_features']}")
         print("\n")
 
+def test_risk_logic():
+    print("=== Unit Testing Risk Model ===")
+    from risk_model import calculate_risk_score
+    
+    # 1. 0% overlap vs 25% overlap
+    res_0 = calculate_risk_score({'coral_reef_overlap_percentage': 0.0, 'coral_reef_distance_km': 10.0})
+    res_25 = calculate_risk_score({'coral_reef_overlap_percentage': 25.0, 'coral_reef_distance_km': 0.0})
+    score_0 = res_0['risk_score']
+    score_25 = res_25['risk_score']
+    print(f"0% overlap (dist 10km) score: {score_0}, 25% overlap score: {score_25}")
+    assert score_0 < score_25
+    
+    # 2. 25% overlap vs 50% overlap
+    res_50 = calculate_risk_score({'coral_reef_overlap_percentage': 50.0, 'coral_reef_distance_km': 0.0})
+    score_50 = res_50['risk_score']
+    print(f"25% overlap score: {score_25}, 50% overlap score: {score_50}")
+    assert score_25 < score_50
+    
+    # 3. 50% vs 100% overlap
+    res_100 = calculate_risk_score({'coral_reef_overlap_percentage': 100.0, 'coral_reef_distance_km': 0.0})
+    score_100 = res_100['risk_score']
+    print(f"50% overlap score: {score_50}, 100% overlap score: {score_100}")
+    assert score_50 <= score_100
+    
+    # 4. Multiple affected habitats
+    res_multi = calculate_risk_score({
+        'coral_reef_overlap_percentage': 25.0, 'coral_reef_distance_km': 0.0,
+        'mangrove_overlap_percentage': 25.0, 'mangrove_distance_km': 0.0
+    })
+    score_multi = res_multi['risk_score']
+    print(f"Single (25%) score: {score_25}, Multiple (25% + 25%) score: {score_multi}")
+    assert score_multi > score_25
+    
+    # 5. Nearby habitat with no overlap vs >20km
+    res_far = calculate_risk_score({'coral_reef_overlap_percentage': 0.0, 'coral_reef_distance_km': 25.0})
+    score_far = res_far['risk_score']
+    print(f"Nearby (10km) score: {score_0}, Far (25km) score: {score_far}")
+    assert score_0 > 0
+    assert score_far == 0
+    
+    print("All mathematical relationships verified!\n")
+
 def main():
+    test_risk_logic()
+    
     # Base spill geometry near equator for easy reasoning
     spill = [[0, 0], [0, 0.01], [0.01, 0.01], [0.01, 0], [0, 0]]
     

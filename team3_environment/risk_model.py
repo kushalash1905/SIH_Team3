@@ -9,43 +9,44 @@ def calculate_risk_score(features):
             "affected_features": dict
         }
     """
-    score = 0
+    score = 0.0
     affected_features = {}
     
     # Coral Reef logic
-    coral_area = features.get('coral_reef_overlap_km2', 0)
+    coral_pct = features.get('coral_reef_overlap_percentage', 0.0)
     coral_dist = features.get('coral_reef_distance_km', float('inf'))
-    if coral_area > 0:
-        score += 40
+    if coral_pct > 0:
+        exposure_factor = min(coral_pct / 50.0, 1.0)
+        score += 40 * exposure_factor
         affected_features['coral_reef'] = "HIGH"
-    elif coral_dist < 5:
-        score += 20
-        affected_features['coral_reef'] = "MEDIUM"
     elif coral_dist < 20:
-        score += 10
-        affected_features['coral_reef'] = "LOW"
-        
+        proximity_factor = max(0.0, 1.0 - coral_dist / 20.0)
+        score += 20 * proximity_factor
+        if proximity_factor > 0:
+            affected_features['coral_reef'] = "MEDIUM"
+            
     # Mangrove logic
-    mangrove_area = features.get('mangrove_overlap_km2', 0)
+    mangrove_pct = features.get('mangrove_overlap_percentage', 0.0)
     mangrove_dist = features.get('mangrove_distance_km', float('inf'))
-    if mangrove_area > 0:
-        score += 35
+    if mangrove_pct > 0:
+        exposure_factor = min(mangrove_pct / 50.0, 1.0)
+        score += 35 * exposure_factor
         affected_features['mangrove'] = "HIGH"
-    elif mangrove_dist < 5:
-        score += 15
-        affected_features['mangrove'] = "MEDIUM"
     elif mangrove_dist < 20:
-        score += 5
-        affected_features['mangrove'] = "LOW"
-        
+        proximity_factor = max(0.0, 1.0 - mangrove_dist / 20.0)
+        score += 15 * proximity_factor
+        if proximity_factor > 0:
+            affected_features['mangrove'] = "MEDIUM"
+            
     # Protected Area logic
-    pa_area = features.get('protected_area_overlap_km2', 0)
-    if pa_area > 0:
-        score += 25
+    pa_pct = features.get('protected_area_overlap_percentage', 0.0)
+    if pa_pct > 0:
+        exposure_factor = min(pa_pct / 50.0, 1.0)
+        score += 25 * exposure_factor
         affected_features['protected_area'] = "HIGH"
     
     # Cap score at 100
-    risk_score = min(int(score), 100)
+    risk_score = min(int(round(score)), 100)
     
     if risk_score >= 70:
         overall_risk = "HIGH"
