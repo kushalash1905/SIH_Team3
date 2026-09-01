@@ -1,0 +1,138 @@
+import os
+import json
+import tempfile
+import shutil
+from impact import process_impact
+
+def create_geojson(coords):
+    return {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {},
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [coords]
+                }
+            }
+        ]
+    }
+
+def create_spill(coords):
+    return {
+        "type": "Feature",
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [coords]
+        },
+        "properties": {}
+    }
+
+def run_test(name, spill_coords, env_layers):
+    print(f"=== {name} ===")
+    
+    with tempfile.TemporaryDirectory() as tmpdir:
+        # Write environmental layers
+        for layer_name, coords in env_layers.items():
+            if coords:
+                path = os.path.join(tmpdir, f"{layer_name}.geojson")
+                with open(path, "w") as f:
+                    json.dump(create_geojson(coords), f)
+        
+        spill = create_spill(spill_coords)
+        
+        # Run process
+        response, impact_geojson = process_impact("TEST-001", spill, tmpdir)
+        
+        print(f"Spill Geometry: {spill_coords}")
+        print(f"Env Geometries: {env_layers}")
+        
+        # Print extracted features from the GeoJSON
+        print("Features Extracted:")
+        for feat in impact_geojson['features']:
+            print(f"  - {feat['properties']['layer']}: overlap = {feat['properties']['overlap_km2']:.4f} km2")
+            
+        print(f"Risk Score: {response['risk_score']}")
+        print(f"Overall Risk: {response['overall_risk']}")
+        print(f"Affected Features: {response['affected_features']}")
+        print("\n")
+
+def main():
+    # Base spill geometry near equator for easy reasoning
+    spill = [[0, 0], [0, 0.01], [0.01, 0.01], [0.01, 0], [0, 0]]
+    
+    # 1. No overlap and large distance (LOW risk)
+    # 1 degree is roughly 111 km. So [1, 1] is > 100km away.
+    env_1 = {
+        "coral_reef": [[1, 1], [1, 1.01], [1.01, 1.01], [1.01, 1], [1, 1]]
+    }
+    run_test("Test 1: No overlap, large distance", spill, env_1)
+    
+    # 2. Partial habitat overlap
+    # Overlaps the top-right quadrant of the spill
+    env_2 = {
+        "coral_reef": [[0.005, 0.005], [0.005, 0.02], [0.02, 0.02], [0.02, 0.005], [0.005, 0.005]]
+    }
+    run_test("Test 2: Partial overlap", spill, env_2)
+    
+    # 3. Significant habitat overlap
+    # 100% overlap
+    env_3 = {
+        "coral_reef": [[0, 0], [0, 0.01], [0.01, 0.01], [0.01, 0], [0, 0]]
+    }
+    run_test("Test 3: Significant overlap", spill, env_3)
+    
+    # 4. Multiple sensitive environmental features affected
+    env_4 = {
+        "coral_reef": [[0.005, 0.005], [0.005, 0.02], [0.02, 0.02], [0.02, 0.005], [0.005, 0.005]],
+        "protected_area": [[0, 0], [0, 0.01], [0.01, 0.01], [0.01, 0], [0, 0]]
+    }
+    run_test("Test 4: Multiple features affected", spill, env_4)
+    
+    # 5. Dummy Incident
+    print("=== Test 5: Synthetic Percentage Test (48% and 12%) ===")
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    data_dir = os.path.join(base_dir, 'data')
+    
+    synthetic_spill = {
+        "type": "Feature",
+        "geometry": {
+            "type": "MultiPolygon",
+            "coordinates": [
+                [
+                    [
+                        [74.805, 12.505],
+                        [74.815, 12.505],
+                        [74.815, 12.515],
+                        [74.805, 12.515],
+                        [74.805, 12.505]
+                    ]
+                ],
+                [
+                    [
+                        [74.830, 12.505],
+                        [74.8408, 12.505],
+                        [74.8408, 12.515],
+                        [74.830, 12.515],
+                        [74.830, 12.505]
+                    ]
+                ]
+            ]
+        },
+        "properties": {}
+    }
+    
+    response, impact_geojson = process_impact("TEST-002", synthetic_spill, data_dir)
+    
+    print("Features Extracted:")
+    for feat in impact_geojson['features']:
+        print(f"  - {feat['properties']['layer']}: overlap = {feat['properties']['overlap_km2']:.4f} km2 ({feat['properties'].get('overlap_percentage', 0.0):.1f}%)")
+        
+    print(f"Risk Score: {response['risk_score']}")
+    print(f"Overall Risk: {response['overall_risk']}")
+    print(f"Affected Features: {response['affected_features']}")
+    print("\n")
+
+if __name__ == "__main__":
+    main()
