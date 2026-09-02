@@ -1,5 +1,5 @@
-﻿import React from "react";
-import { ShieldRadarIcon, SunMoonIcon, ReportIcon, UserAvatarIcon } from "./Icons";
+import React from "react";
+import { ReportIcon, UserAvatarIcon } from "./Icons";
 
 export default function Header({
   incidents = [],
@@ -7,88 +7,60 @@ export default function Header({
   onSelectIncident,
   onOpenReport,
   isDemoMode = false,
-  onNavigateHome
+  onNavigateHome,
+  spillDetected = true
 }) {
   return (
-    <header className="h-20 px-6 bg-gradient-to-r from-[#1a9cbd] to-[#18b4d0] flex items-center justify-between sticky top-0 z-30 select-none shadow-lg">
+    <header className="h-[56px] px-6 bg-gradient-to-r from-[#071A24] to-[#0B3440] border-b border-[#17404B] flex items-center justify-between z-30 select-none flex-shrink-0">
       {/* Left: Brand / Logo */}
       <div 
         onClick={onNavigateHome}
         className="flex items-center gap-3 cursor-pointer group"
       >
-        <div className="w-10 h-10 rounded-lg bg-white/20 border border-white/30 flex items-center justify-center">
-          <ShieldRadarIcon className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 className="font-heading text-xl font-bold tracking-wider text-white leading-none">
+        <div className="flex flex-col">
+          <h1 className="font-heading text-[22px] font-[800] tracking-[0.5px] text-[#E8F4F5] leading-none">
             OCEAN SENTINEL
           </h1>
-          <p className="text-xs text-white/90 font-medium mt-0.5">
+          <p className="text-[12px] text-[#8FAEB5] font-medium mt-1">
             Satellite Oil Spill & Vessel Attribution
           </p>
         </div>
       </div>
 
-      {/* Right Controls matching reference */}
-      <div className="flex items-center gap-4">
-        {/* System Status Pill */}
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-          </span>
-          <div className="flex flex-col">
-            <span className="text-[8px] uppercase tracking-wider text-white/80 font-mono leading-none">System Status</span>
-            <span className="text-xs font-semibold text-white leading-tight">
-              All Systems Operational
-            </span>
-          </div>
-        </div>
-
-        {/* Incident ID Dropdown Selector */}
-        <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-white/20">
-          <div className="flex flex-col text-left">
-            <label htmlFor="incident-select" className="text-[8px] uppercase tracking-wider text-white/80 font-mono font-medium leading-none">
-              Incident ID
-            </label>
-            <select
-              id="incident-select"
-              value={selectedIncidentId}
-              onChange={(e) => onSelectIncident && onSelectIncident(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-white font-mono focus:outline-none cursor-pointer leading-tight"
-            >
-              {incidents.map((inc) => (
-                <option key={inc.id} value={inc.id} className="bg-[#1a6478] text-white font-mono">
-                  {inc.id}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+      {/* Right Controls */}
+      <div className="flex items-center gap-3">
+        {/* Compact spill status indicator */}
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wide border flex-shrink-0 ${
+            spillDetected
+              ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
+              : "bg-rose-500/15 border-rose-500/40 text-rose-400"
+          }`}
+          title={spillDetected ? "Oil spill detected by satellite" : "No spill detected"}
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+              spillDetected ? "bg-emerald-400" : "bg-rose-400"
+            }`}
+          />
+          {spillDetected ? "Spill Detected" : "No Spill Detected"}
+        </span>
 
         {/* Report Dossier Icon Button */}
         <button 
           onClick={onOpenReport}
           title="Open Investigation Dossier"
-          className="p-2 rounded-lg bg-white/20 hover:bg-white/30 text-white transition-all cursor-pointer"
+          className="w-10 h-10 flex items-center justify-center rounded-lg text-[#8FAEB5] hover:text-[#18B8C8] hover:bg-[#0B3440]/50 transition-colors cursor-pointer"
         >
-          <ReportIcon className="w-5 h-5" />
-        </button>
-
-        {/* Theme Settings Icon Button */}
-        <button 
-          title="Theme & Display Settings"
-          className="p-2 rounded-lg bg-white/20 hover:bg-white/30 text-white transition-all cursor-pointer"
-        >
-          <SunMoonIcon className="w-5 h-5" />
+          <ReportIcon className="w-[22px] h-[22px]" />
         </button>
 
         {/* User Profile Avatar Icon Button */}
         <button 
           title="Investigator Profile"
-          className="p-2 rounded-lg bg-white/20 hover:bg-white/30 text-white transition-all cursor-pointer"
+          className="w-10 h-10 flex items-center justify-center rounded-lg text-[#8FAEB5] hover:text-[#18B8C8] hover:bg-[#0B3440]/50 transition-colors cursor-pointer"
         >
-          <UserAvatarIcon className="w-5 h-5" />
+          <UserAvatarIcon className="w-[22px] h-[22px]" />
         </button>
       </div>
     </header>

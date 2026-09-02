@@ -21,6 +21,7 @@ export default function Dashboard({
   const [incidentData, setIncidentData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDemoMode, setIsDemoMode] = useState(false);
+  const [expandedBottomSection, setExpandedBottomSection] = useState(null);
 
   // Selected candidate vessel for evidence inspection and map focus
   const [selectedVessel, setSelectedVessel] = useState(null);
@@ -86,47 +87,52 @@ export default function Dashboard({
   const environmentalLayers = impact?.environmental_layers;
 
   return (
-    <div className="min-h-screen bg-[#041420] text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-black">
-      {/* 1. TOP HEADER */}
-      <Header
-        incidents={incidents}
-        selectedIncidentId={selectedIncidentId}
-        onSelectIncident={(id) => setSelectedIncidentId(id)}
-        onOpenReport={() => setActiveDrawer("report")}
-        isDemoMode={isDemoMode}
-        onNavigateHome={onNavigateHome}
+    <div className="grid grid-cols-[64px_minmax(0,1fr)] grid-rows-[100vh] h-screen w-screen bg-[#041420] text-slate-100 overflow-hidden selection:bg-cyan-500 selection:text-black">
+      {/* SLIM LEFT SIDEBAR (Grid Col 1, Full Height) */}
+      <Sidebar
+        activeTab={activeNavTab}
+        onSelectTab={(tab) => {
+          setActiveNavTab(tab);
+          if (tab === "dashboard") setActiveDrawer(null);
+        }}
+        onOpenTrajectory={() => setActiveDrawer("trajectory")}
+        onOpenEnvironmental={() => setActiveDrawer("environmental")}
+        onOpenReports={() => setActiveDrawer("report")}
+        onOpenSettings={() => setActiveDrawer("timeline")}
+        onExit={onNavigateHome}
       />
 
-      {/* 2. MAIN WORKSPACE */}
-      <div className="flex-1 flex flex-row overflow-hidden relative">
-        {/* SLIM LEFT SIDEBAR */}
-        <Sidebar
-          activeTab={activeNavTab}
-          onSelectTab={(tab) => {
-            setActiveNavTab(tab);
-            if (tab === "dashboard") setActiveDrawer(null);
-          }}
-          onOpenTrajectory={() => setActiveDrawer("trajectory")}
-          onOpenEnvironmental={() => setActiveDrawer("environmental")}
-          onOpenReports={() => setActiveDrawer("report")}
-          onOpenSettings={() => setActiveDrawer("timeline")}
-          onExit={onNavigateHome}
+      {/* RIGHT MAIN AREA (Grid Col 2: Header top + Dashboard content below) */}
+      <div className="flex flex-col min-w-0 h-full overflow-hidden">
+        {/* 1. TOP HEADER */}
+        <Header
+          incidents={incidents}
+          selectedIncidentId={selectedIncidentId}
+          onSelectIncident={(id) => setSelectedIncidentId(id)}
+          onOpenReport={() => setActiveDrawer("report")}
+          isDemoMode={isDemoMode}
+          onNavigateHome={onNavigateHome}
+          spillDetected={overview?.status?.toLowerCase() === "detected"}
         />
 
-        {/* DASHBOARD CONTENT AREA */}
-        <div className="flex-1 flex flex-col p-3 gap-3 overflow-y-auto max-w-[1920px] mx-auto w-full">
-          {/* PRIMARY WORKSPACE: LEFT OVERVIEW + CENTRAL DOMINANT MAP + RIGHT CANDIDATES */}
-          <div className="flex flex-col lg:flex-row gap-3.5 flex-1 min-h-[540px] items-stretch">
-            {/* LEFT INFORMATION AREA (3 Balanced Cards filling full height) */}
-            <div className="order-2 lg:order-1 flex flex-col h-full shrink-0">
+        {/* 2. DASHBOARD CONTENT AREA — two-row grid: workspace + bottom actions + footer */}
+        <div className={`flex-1 grid pt-6 px-8 pb-8 gap-6 min-h-0 w-full ${
+          expandedBottomSection
+            ? "grid-rows-[minmax(460px,1fr)_auto_auto] overflow-y-auto overflow-x-hidden"
+            : "grid-rows-[minmax(0,1fr)_auto_auto] overflow-hidden"
+        }`}>
+          {/* ROW 1: MAIN WORKSPACE — left column + dominant map + right column */}
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(250px,0.8fr)_minmax(550px,1.9fr)_minmax(250px,0.8fr)] gap-6 min-h-0 h-full overflow-hidden">
+            {/* LEFT INFORMATION AREA */}
+            <div className="min-h-0 h-full overflow-hidden">
               <IncidentOverview
                 overview={overview}
                 onOpenEnvironmental={() => setActiveDrawer("environmental")}
               />
             </div>
 
-            {/* CENTRAL MAP (DOMINATES THE DASHBOARD, WITH QUICK ACTIONS IN TOP-RIGHT) */}
-            <div className="order-1 lg:order-2 flex-1 flex flex-col min-w-0 h-full">
+            {/* CENTRAL MAP */}
+            <div className="min-h-0 h-full overflow-hidden">
               <MapView
                 spillLayers={spillLayers}
                 hindcast={hindcast}
@@ -142,8 +148,8 @@ export default function Dashboard({
               />
             </div>
 
-            {/* RIGHT CANDIDATE VESSELS PANEL (Top 3 filling full height) */}
-            <div className="order-3 flex flex-col h-full shrink-0">
+            {/* RIGHT CANDIDATE VESSELS PANEL */}
+            <div className="min-h-0 h-full overflow-hidden">
               <CandidateVessels
                 candidates={candidates}
                 selectedVesselId={selectedVessel?.vessel_id}
@@ -152,15 +158,22 @@ export default function Dashboard({
             </div>
           </div>
 
-          {/* 3. BOTTOM THREE EXPANDABLE MODULES */}
-          <BottomActionCards
-            onOpenTrajectory={() => setActiveDrawer("trajectory")}
-            onOpenEnvironmental={() => setActiveDrawer("environmental")}
-            onOpenTimeline={() => setActiveDrawer("timeline")}
-          />
+          {/* ROW 2: BOTTOM THREE ACTION CARDS */}
+          <div className="w-full">
+            <BottomActionCards
+              hindcast={hindcast}
+              impact={impact}
+              timeline={timeline}
+              isDemoMode={isDemoMode}
+              onOpenTrajectory={() => setActiveDrawer("trajectory")}
+              onOpenEnvironmental={() => setActiveDrawer("environmental")}
+              onOpenTimeline={() => setActiveDrawer("timeline")}
+              onExpandedChange={setExpandedBottomSection}
+            />
+          </div>
 
           {/* FOOTER */}
-          <footer className="py-1 flex items-center justify-between text-[11px] font-mono text-slate-400 border-t border-cyan-400/15 px-1">
+          <footer className="flex-shrink-0 py-1 flex items-center justify-between text-[11px] font-mono text-slate-400 border-t border-cyan-400/15 px-1">
             <span>&copy; 2025 Ocean Sentinel &bull; All Rights Reserved</span>
             <div className="flex items-center gap-3">
               <span className="text-slate-400">

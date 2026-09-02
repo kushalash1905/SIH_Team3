@@ -1,5 +1,5 @@
-﻿import React from "react";
-import { InfoIcon, DropletIcon, RadarIcon } from "./Icons";
+import React from "react";
+import { InfoIcon } from "./Icons";
 
 export default function IncidentOverview({
   overview,
@@ -15,10 +15,10 @@ export default function IncidentOverview({
   const needleRotation = -90 + (riskScore / 100) * 180;
 
   return (
-    <div className="w-80 h-full flex flex-col justify-between gap-3.5 select-none shrink-0">
+    <div className="w-full h-full grid grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-[18px] min-h-0 select-none">
       {/* 1. INCIDENT OVERVIEW CARD */}
-      <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-cyan-500/40 rounded-xl p-4 backdrop-blur-sm">
-        <div className="flex items-center justify-between border-b border-cyan-500/30 pb-2.5 mb-3">
+      <div className="min-h-0 flex flex-col bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-cyan-500/40 rounded-xl p-4 backdrop-blur-sm">
+        <div className="flex items-center justify-between border-b border-cyan-500/30 pb-1.5 mb-2 flex-shrink-0">
           <span className="text-xs font-mono uppercase tracking-widest text-cyan-300 font-bold">
             Incident Overview
           </span>
@@ -27,44 +27,44 @@ export default function IncidentOverview({
           </span>
         </div>
 
-        <div className="flex-1 flex flex-col justify-around py-0.5 space-y-2.5">
+        <div className="flex-1 min-h-0 flex flex-col justify-start gap-1.5">
           {/* Detected */}
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
+            <span className="text-xs leading-tight font-mono uppercase tracking-wider text-slate-400">
               Detected
             </span>
-            <span className="text-sm text-slate-100 font-medium">
+            <span className="text-sm leading-tight text-slate-100 font-medium">
               {overview.detection_time || "18 Jul 2025, 10:30 AM"}
             </span>
           </div>
 
           {/* Location */}
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
+            <span className="text-xs leading-tight font-mono uppercase tracking-wider text-slate-400">
               Location
             </span>
-            <span className="text-sm text-slate-100 font-semibold">
+            <span className="text-sm leading-tight text-slate-100 font-semibold">
               {overview.location || "Arabian Sea"}
             </span>
           </div>
 
           {/* Spill Area */}
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
+            <span className="text-xs leading-tight font-mono uppercase tracking-wider text-slate-400">
               Area
             </span>
-            <span className="text-lg text-cyan-300 font-bold">
+            <span className="text-base leading-tight text-cyan-300 font-bold">
               {overview.spill_area_km2 || "12.4"} km²
             </span>
           </div>
 
           {/* Confidence */}
-          <div className="flex flex-col gap-1.5 pt-1">
+          <div className="flex flex-col gap-1 pt-0.5 mt-auto">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
+              <span className="text-xs leading-tight font-mono uppercase tracking-wider text-slate-400">
                 Confidence
               </span>
-              <span className="font-mono text-sm text-cyan-300 font-bold">
+              <span className="font-mono text-sm leading-tight text-cyan-300 font-bold">
                 {confidencePct}%
               </span>
             </div>
@@ -79,44 +79,12 @@ export default function IncidentOverview({
         </div>
       </div>
 
-      {/* 2. SPILL STATUS / DETECTED CARD */}
-      <div className="flex-1 flex flex-col bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-cyan-500/40 rounded-xl p-4 backdrop-blur-sm items-center text-center">
-        <div className="w-full flex items-center justify-between border-b border-cyan-500/30 pb-2.5 mb-3">
-          <span className="text-xs font-mono uppercase tracking-widest text-cyan-300 font-bold">
-            Spill Status
-          </span>
-          <div className="w-5 h-5 rounded-full bg-cyan-500/30 border border-cyan-400/60 flex items-center justify-center animate-pulse">
-            <RadarIcon className="w-3 h-3 text-cyan-300" />
-          </div>
-        </div>
-
-        <div className="flex-1 flex flex-col items-center justify-center my-auto">
-          {/* Droplet Icon */}
-          <div className="w-12 h-12 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300">
-            <DropletIcon className="w-6 h-6" />
-          </div>
-
-          <h3 className="text-lg font-heading font-bold text-white mt-2">
-            {overview.status || "DETECTED"}
-          </h3>
-          <p className="text-xs text-slate-300 max-w-[220px] mt-1">
-            {overview.status_detail || "Oil spill detected by satellite"}
-          </p>
-        </div>
-
-        <div className="w-full pt-2.5 border-t border-cyan-500/30 mt-2.5">
-          <span className="text-xs font-mono px-2.5 py-1 rounded-md bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-semibold uppercase inline-block">
-            Satellite Verified
-          </span>
-        </div>
-      </div>
-
-      {/* 3. RISK LEVEL GAUGE CARD */}
-      <div 
+      {/* 2. RISK LEVEL GAUGE CARD */}
+      <div
         onClick={onOpenEnvironmental}
-        className="flex-1 flex flex-col bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-cyan-500/40 rounded-xl p-4 backdrop-blur-sm items-center text-center hover:border-cyan-400/60 cursor-pointer transition-all group"
+        className="min-h-0 flex flex-col bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-cyan-500/40 rounded-xl p-4 backdrop-blur-sm items-center text-center hover:border-cyan-400/60 cursor-pointer transition-all group"
       >
-        <div className="w-full flex items-center justify-between border-b border-cyan-500/30 pb-2.5 mb-3">
+        <div className="w-full flex items-center justify-between border-b border-cyan-500/30 pb-2.5 mb-3 flex-shrink-0">
           <span className="text-xs font-mono uppercase tracking-widest text-slate-300 font-bold">
             Risk Level
           </span>
@@ -125,7 +93,7 @@ export default function IncidentOverview({
           </span>
         </div>
 
-        <div className="flex-1 flex flex-col items-center justify-center my-auto">
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center py-2">
           <span className={`text-2xl font-heading font-black tracking-wider ${
             riskLevel === "HIGH" ? "text-red-400" : "text-amber-400"
           }`}>
@@ -133,7 +101,7 @@ export default function IncidentOverview({
           </span>
 
           {/* Gauge */}
-          <div className="relative w-32 h-16 my-1.5 flex items-end justify-center">
+          <div className="relative w-32 h-16 my-2 flex items-end justify-center">
             <svg viewBox="0 0 100 50" className="w-full h-full">
               <defs>
                 <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">

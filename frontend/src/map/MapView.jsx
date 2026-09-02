@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { PrinterIcon, DownloadIcon, LayersIcon } from "../components/Icons";
+import { PrinterIcon, DownloadIcon, LayersIcon, ExpandIcon, CloseIcon } from "../components/Icons";
 
 export default function MapView({
   spillLayers,
@@ -29,6 +29,7 @@ export default function MapView({
   const [cursorCoords, setCursorCoords] = useState("12.3456° N, 68.1234° E");
   const [showLayerMenu, setShowLayerMenu] = useState(false);
   const [showQuickActions, setShowQuickActions] = useState(false);
+  const [isMapExpanded, setIsMapExpanded] = useState(false);
 
   // Initialize Leaflet Map
   useEffect(() => {
@@ -296,13 +297,58 @@ export default function MapView({
     }
   }, [spillLayers, hindcast, candidates, environmentalLayers, selectedVesselId, activeLayers]);
 
+  // Recalculate Leaflet dimensions when entering/leaving expanded mode
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    const resizeMap = () => map.invalidateSize();
+
+    const rafId = requestAnimationFrame(() => {
+      resizeMap();
+      setTimeout(resizeMap, 100);
+      setTimeout(resizeMap, 300);
+    });
+
+    return () => cancelAnimationFrame(rafId);
+  }, [isMapExpanded]);
+
+  // Prevent page scroll while map is expanded
+  useEffect(() => {
+    if (!isMapExpanded) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsMapExpanded(false);
+        setShowQuickActions(false);
+        setShowLayerMenu(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMapExpanded]);
+
   // Zoom controls
   const handleZoomIn = () => mapInstanceRef.current?.zoomIn();
   const handleZoomOut = () => mapInstanceRef.current?.zoomOut();
   const handleResetView = () => mapInstanceRef.current?.setView(incidentCenter, incidentZoom);
 
   return (
-    <div className="relative flex-1 h-full min-h-[460px] rounded-2xl overflow-hidden border border-cyan-400/30 shadow-2xl bg-slate-950">
+    <div
+      className={
+        isMapExpanded
+          ? "fixed top-[56px] left-16 right-0 bottom-0 z-40 overflow-hidden border border-cyan-400/30 shadow-2xl bg-slate-950"
+          : "relative h-full min-h-0 rounded-2xl overflow-hidden border border-cyan-400/30 shadow-2xl bg-slate-950"
+      }
+    >
       {/* Leaflet DOM container */}
       <div ref={mapContainerRef} className="w-full h-full z-0" />
 
@@ -330,8 +376,31 @@ export default function MapView({
         </div>
       </div>
 
-      {/* TOP RIGHT: QUICK ACTIONS PILL & MAP CONTROLS */}
+      {/* TOP RIGHT: EXPAND/CLOSE, QUICK ACTIONS & MAP CONTROLS */}
       <div className="absolute top-3.5 right-3.5 z-10 flex flex-col items-end gap-2 pointer-events-auto">
+        {isMapExpanded ? (
+          <button
+            type="button"
+            onClick={() => setIsMapExpanded(false)}
+            title="Close expanded map"
+            aria-label="Close expanded map"
+            className="px-3 py-1.5 rounded-xl glass-panel bg-slate-950/90 border-cyan-400/40 hover:border-cyan-300 text-cyan-200 hover:text-white text-xs font-heading font-bold flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
+          >
+            <CloseIcon className="w-3.5 h-3.5" />
+            <span>Close</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsMapExpanded(true)}
+            title="Expand map for detailed analysis"
+            aria-label="Expand map for detailed analysis"
+            className="w-7 h-7 rounded-lg glass-panel bg-slate-950/90 border-cyan-400/30 hover:border-cyan-300 text-cyan-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
+          >
+            <ExpandIcon className="w-3.5 h-3.5" />
+          </button>
+        )}
+
         {/* COMPACT QUICK ACTIONS DROPDOWN BUTTON */}
         <div className="relative">
           <button

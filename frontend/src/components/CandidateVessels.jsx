@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { InfoIcon, VesselIcon } from "./Icons";
 
 export default function CandidateVessels({
@@ -59,9 +59,9 @@ export default function CandidateVessels({
   };
 
   return (
-    <div className="w-80 h-full flex flex-col justify-between gap-3 select-none shrink-0">
+    <div className="w-full h-full grid grid-rows-[auto_minmax(0,1fr)_auto] gap-2 min-h-0 select-none">
       {/* Header */}
-      <div className="flex items-center justify-between px-0.5">
+      <div className="flex items-center justify-between px-0.5 flex-shrink-0">
         <span className="text-xs font-mono uppercase tracking-widest text-cyan-300 font-bold">
           Candidate Vessels (Top 3)
         </span>
@@ -70,8 +70,8 @@ export default function CandidateVessels({
         </span>
       </div>
 
-      {/* 3 Candidate Cards distributed to fill height */}
-      <div className="flex-1 flex flex-col justify-between gap-2.5">
+      {/* 3 Candidate Cards — equal-height grid rows */}
+      <div className="min-h-0 grid grid-rows-[repeat(3,minmax(0,1fr))] gap-3 overflow-hidden">
         {candidates.slice(0, 3).map((vessel, index) => {
           const rank = vessel.rank || index + 1;
           const isSelected = selectedVesselId === vessel.vessel_id;
@@ -81,14 +81,14 @@ export default function CandidateVessels({
             <div
               key={vessel.vessel_id}
               onClick={() => onSelectVessel(vessel)}
-              className={`flex flex-col justify-between p-3.5 flex-1 relative overflow-hidden cursor-pointer transition-all rounded-lg border backdrop-blur-sm ${
+              className={`min-h-0 flex flex-col justify-between p-3 relative overflow-hidden cursor-pointer transition-all rounded-lg border backdrop-blur-sm ${
                 isSelected
                   ? "border-cyan-400/60 bg-slate-800/70 shadow-[0_0_20px_rgba(6,182,219,0.4)]"
                   : "border-cyan-500/30 bg-slate-800/60 hover:border-cyan-400/50 hover:bg-slate-800/80"
               }`}
             >
               {/* Top Row: Rank Badge & Vessel Icon */}
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-1 flex-shrink-0">
                 <span
                   className={`w-7 h-7 rounded-md flex items-center justify-center text-sm font-bold leading-none ${styles.bg}`}
                 >
@@ -100,12 +100,12 @@ export default function CandidateVessels({
               </div>
 
               {/* Vessel Identification & Score */}
-              <div className="flex flex-col items-center text-center my-auto">
+              <div className="flex flex-col items-center text-center flex-1 min-h-0 justify-center">
                 <h3 className="text-sm font-bold text-white tracking-tight leading-tight">
                   {vessel.vessel_id}
                 </h3>
-                <div className="mt-1">
-                  <span className="text-xl font-mono font-bold text-cyan-300 block">
+                <div className="mt-0.5">
+                  <span className="text-lg font-mono font-bold text-cyan-300 block">
                     {vessel.match_score || vessel.relevance_score}%
                   </span>
                 </div>
@@ -120,13 +120,13 @@ export default function CandidateVessels({
               </div>
 
               {/* Distance and Time gap */}
-              <div className="flex items-center justify-between text-xs font-mono text-slate-300 px-1 py-1.5 border-t border-slate-700/80 mt-2">
+              <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 px-1 py-1 border-t border-slate-700/80 mt-1 flex-shrink-0">
                 <span>{vessel.distance_km} km</span>
                 <span>{vessel.time_gap_minutes} min ago</span>
               </div>
 
               {/* Waveform Signal */}
-              <div className="mt-1.5 -mx-1">
+              <div className="mt-1 -mx-1 flex-shrink-0">
                 {renderWaveform(vessel.waveform, styles.stroke)}
               </div>
             </div>
@@ -135,7 +135,7 @@ export default function CandidateVessels({
       </div>
 
       {/* Decision Support Disclaimer */}
-      <p className="text-[9px] text-slate-400 leading-tight px-0.5 font-mono italic">
+      <p className="text-[8px] text-slate-400 leading-tight px-0.5 font-mono italic flex-shrink-0">
         * Candidate identification is decision-support evidence and is not proof of responsibility.
       </p>
     </div>
